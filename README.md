@@ -48,10 +48,16 @@ bash run.sh
 
 ```bash
 cd lib/
-node rdf12_to_lpg.js contents.ttl > input.pg # you can replace contents.ttl with your own input ttl file.
-node to_cypher.js input.pg > input.cypher # this converts the output document into cypher to load it into neo4j.
 
-cat input.cypher | docker exec -i neo4j cypher-shell -u neo4j -p test1234 # this loads the resulting cypher file into the neo4j docker
+# First we convert an input turtle document into a PG format using the algorithm above
+# contents.ttl can be replaced with your own input file
+node rdf12_to_lpg.js contents.ttl > input.pg 
+
+# We convert this into a cypher format to import into neo4j
+node to_cypher.js input.pg > input.cypher 
+
+# Load the cypher into the neo4j docker
+cat input.cypher | docker exec -i neo4j cypher-shell -u neo4j -p test1234 
 ```
 
 ## Querying the data

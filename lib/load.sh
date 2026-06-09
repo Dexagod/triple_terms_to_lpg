@@ -1,0 +1,1 @@
+cat input.cypher | docker exec -i neo4j cypher-shell -u neo4j -p test1234

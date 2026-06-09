@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+# triple
+<alice> <likes> <cats> .
+
+# direct embedded triple term
+<alice> <likes> <<( <bob> <knows> <alice> )>> .
+
+# triple term
+<alice> <likes> << <bob> <knows> <carol> >> .
+
+# double triple term with same reifier
+<alice> <likes> _:reifier.
+_:reifier rdf:reifies <<( <carol> <knows> <bob> )>>, <<( <alice> <knows> <bob> )>> .
+
+# nested triple terms
+<alice> <likes> << <bob> <likes> << <alice> <likes> <cats> >> >> .
+

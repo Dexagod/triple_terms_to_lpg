@@ -1,0 +1,85 @@
+
+
+# Querying for direct triples (finds reifiers of nested triple terms)
+
+MATCH (alice {rdf_value: "<alice>"})-[likes]->(liked)
+WHERE likes.rdf_predicate = "likes"
+  AND likes.in IS NULL
+  AND NOT liked:TripleTerm
+  AND NOT EXISTS {
+    MATCH (liked)-[r]->(:TripleTerm)
+    WHERE r.rdf_predicate = "http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies"
+  }
+RETURN
+  alice.rdf_value AS subject,
+  likes.rdf_predicate AS predicate,
+  liked.rdf_value AS object;
+
+
+# Querying for directly embedded triple terms (no rdf:reifies)
+
+MATCH (alice {rdf_value: "<alice>"})-[likes]->(tt:TripleTerm)
+WHERE likes.rdf_predicate = "likes"
+  AND likes.in IS NULL
+
+MATCH (s)-[r]->(o)
+WHERE r.in = tt.tripleterm_id
+
+RETURN
+  alice.rdf_value AS liker,
+  likes.rdf_predicate AS likes_predicate,
+  tt.tripleterm_id AS liked_tripleterm_id,
+  s.rdf_value AS contained_subject,
+  r.rdf_predicate AS contained_predicate,
+  o.rdf_value AS contained_object;
+
+
+# Querying for triple terms defined with a reifier, including multiple triples reified for the same reifier (finds reifiers of nested triple terms)
+
+MATCH (alice {rdf_value: "<alice>"})-[likes]->(reifier)
+WHERE likes.rdf_predicate = "likes"
+  AND likes.in IS NULL
+
+MATCH (reifier)-[reifies]->(tt:TripleTerm)
+WHERE reifies.rdf_predicate = "http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies"
+
+MATCH (s)-[r]->(o)
+WHERE r.in = tt.tripleterm_id
+
+RETURN
+  alice.rdf_value AS liker,
+  likes.rdf_predicate AS likes_predicate,
+  reifier.rdf_value AS reifier,
+  tt.tripleterm_id AS liked_tripleterm_id,
+  s.rdf_value AS contained_subject,
+  r.rdf_predicate AS contained_predicate,
+  o.rdf_value AS contained_object;
+
+
+# querying for doubly nested triple terms
+
+MATCH (alice {rdf_value: "<alice>"})-[likes:LIKES]->(outerReifier)
+WHERE likes.in IS NULL
+
+MATCH (outerReifier)-[outerReifies]->(outerTT:TripleTerm)
+WHERE outerReifies.rdf_predicate = "http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies"
+
+MATCH (level1Subject)-[level1Rel]->(innerReifier)
+WHERE level1Rel.in = outerTT.tripleterm_id
+
+MATCH (innerReifier)-[innerReifies]->(innerTT:TripleTerm)
+WHERE innerReifies.rdf_predicate = "http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies"
+
+MATCH (level2Subject)-[level2Rel]->(level2Object)
+WHERE level2Rel.in = innerTT.tripleterm_id
+
+RETURN
+  outerTT.tripleterm_id AS outer_tripleterm_id,
+  level1Subject.rdf_value AS level1_subject,
+  level1Rel.rdf_predicate AS level1_predicate,
+  innerReifier.rdf_value AS level1_object_reifier,
+
+  innerTT.tripleterm_id AS inner_tripleterm_id,
+  level2Subject.rdf_value AS level2_subject,
+  level2Rel.rdf_predicate AS level2_predicate,
+  level2Object.rdf_value AS level2_object;

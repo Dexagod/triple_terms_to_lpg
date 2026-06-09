@@ -1,0 +1,16 @@
+<alice>--[<likes>]--<cats>
+<alice>--[<likes>]--{tripleterm_id: tt_0}
+<bob>--[<knows> {in:"tt_0"}]--<alice>
+bnode_n3_0--[<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>]--{tripleterm_id: tt_1}
+<bob>--[<knows> {in:"tt_1"}]--<carol>
+<alice>--[<likes>]--bnode_n3_0
+<alice>--[<likes>]--bnode_b0_reifier
+bnode_b0_reifier--[<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>]--{tripleterm_id: tt_2}
+<carol>--[<knows> {in:"tt_2"}]--<bob>
+bnode_b0_reifier--[<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>]--{tripleterm_id: tt_3}
+<alice>--[<knows> {in:"tt_3"}]--<bob>
+bnode_n3_1--[<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>]--{tripleterm_id: tt_4}
+<alice>--[<likes> {in:"tt_4"}]--<cats>
+bnode_n3_2--[<http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies>]--{tripleterm_id: tt_5}
+<bob>--[<likes> {in:"tt_5"}]--bnode_n3_1
+<alice>--[<likes>]--bnode_n3_2
